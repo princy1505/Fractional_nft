@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fractional NFT Demo (Sepolia)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background: #e8eef6; /* soft light blue-gray */
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: #2c3e50;
+    }
+    h2, h4, h5 {
+      font-weight: 600;
+      color: #34495e;
+    }
+    .card {
+      border: none;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+    .btn {
+      border-radius: 8px;
+    }
+    .btn-primary {
+      background: #1910c5;
+      border-color: #010014;
+    }
+    .btn-primary:hover {
+      background: #0e0784;
+      border-color: #0d0588;
+    }
+    .btn-success {
+      background: #1b8145;
+      border-color: #000d06;
+    }
+    .btn-success:hover {
+      background: #025524;
+      border-color: #27ae60;
+    }
+    .btn-outline-primary {
+      color: #000000;
+      border: 1px solid #aa1077;
+      background-color: rgb(232, 176, 195);
+    }
+    .btn-outline-primary:hover {
+      background: #aa1077;
+      color: #fff;
+    }
+    .btn-outline-secondary {
+      color: #ffffff;
+      border-color: #7f8c8d;
+      background-color: rgb(109, 108, 108);
+    }
+    .btn-outline-secondary:hover {
+      background: #313333;
+      color: #fff;
+    }
+    .btn-outline-info {
+      color: #f6f6f6;
+      border-color: #00bcd4;
+      background-color: #05a6bb
+    }
+    .btn-outline-info:hover {
+      background: #056a78;
+      color: #fff;
+    }
+    .nft-card {
+      border: none;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .nft-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background:#eef2f7;
+      display:block;
+    }
+    .small-muted {
+      font-size: 0.85rem;
+      color: #7f8c8d;
+    }
+    #account {
+      font-weight: 500;
+      color: #ecf0f1;
+    }
+    /* Navbar / topbar */
+    .topbar {
+      background: #1b1b1a; /* black background */
+      padding: 15px 20px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+      margin-bottom: 25px;
+      color: #fff;
+    }
+    .topbar h2 {
+      color: #fff;
+    }
+    /* Custom buttons for topbar */
+    #connectBtn {
+      border-color: #f96b06;
+      color: #ffffff;
+      border: 3px solid orange;
+    }
+    #connectBtn:hover {
+      background: #e18d17;
+      color: #fff;
+    }
+    #switchBtn {
+      border-color: #0598fa;
+      color: #ffffff;
+      border: 3px solid orange;
+    }
+    #switchBtn:hover {
+      background: #aa6a02;
+      color: #fff;
+    }
+    .modal-content {
+      border-radius: 14px;
+      border: none;
+    }
+    .modal-header {
+      background: #6c63ff;
+      color: #fff;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+    .modal-title {
+      font-weight: 600;
+    }
+    .btn-close {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body class="p-3">
+  <div class="container">
+    
+    <!-- Top bar -->
+    <div class="d-flex align-items-center justify-content-between topbar">
+      <h2 class="mb-0"><i class="bi bi-boxes me-2"></i>Fractional NFT Demo</h2>
+      <div class="text-end">
+        <button id="connectBtn" class="btn btn-sm me-2"><i class="bi bi-wallet2 me-1"></i> Connect</button>
+        <button id="switchBtn" class="btn btn-sm"><i class="bi bi-arrow-repeat me-1"></i> Switch</button>
+        <div id="account" class="mt-2 small-muted"></div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left panel -->
+      <div class="col-lg-4">
+        
+        <div class="card p-3 mb-3">
+          <h5><i class="bi bi-plus-circle text-success me-1"></i> Mint NFT</h5>
+          <input id="metadataURI" class="form-control mb-2" placeholder="tokenURI (optional)" />
+          <button id="mintBtn" class="btn btn-success w-100"><i class="bi bi-currency-bitcoin me-1"></i> Mint NFT</button>
+          <div id="mintMsg" class="mt-2 small-muted"></div>
+        </div>
+
+        <div class="card p-3 mb-3">
+          <h5><i class="bi bi-cart-plus text-primary me-1"></i> Buy Shares (Quick)</h5>
+          <p class="small-muted">Default price: <strong>1 wei / share</strong></p>
+          <input id="quickTokenId" class="form-control mb-2" placeholder="Token ID" />
+          <input id="quickSeller" class="form-control mb-2" placeholder="Seller address" />
+          <input id="quickShares" class="form-control mb-2" placeholder="Shares to buy" />
+          <button id="quickBuyBtn" class="btn btn-primary w-100">Buy Shares</button>
+          <div id="quickBuyMsg" class="mt-2 small-muted"></div>
+        </div>
+
+        <div class="card p-3">
+          <h5><i class="bi bi-arrow-left-right text-secondary me-1"></i> Transfer / Check Shares</h5>
+          <input id="tTokenId" class="form-control mb-2" placeholder="Token ID" />
+          <input id="tTo" class="form-control mb-2" placeholder="Recipient address" />
+          <input id="tAmount" class="form-control mb-2" placeholder="Amount" />
+          <button id="transferBtn" class="btn btn-outline-secondary w-100 mb-2">Transfer Shares</button>
+          <hr>
+          <input id="cTokenId" class="form-control mb-2" placeholder="Token ID to check" />
+          <input id="cAddr" class="form-control mb-2" placeholder="Address to check" />
+          <button id="checkBtn" class="btn btn-outline-info w-100">Check Shares</button>
+          <div id="checkResult" class="mt-2 small-muted"></div>
+        </div>
+
+      </div>
+
+      <!-- Right panel -->
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4><i class="bi bi-collection me-1 text-primary"></i> Your NFTs</h4>
+          <div class="d-flex align-items-center">
+            <button id="refreshBtn" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            <input id="contractAddress" class="form-control ms-2" style="width:320px" placeholder="Contract address" />
+          </div>
+        </div>
+        <div id="nftList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buy modal -->
+  <div class="modal fade" id="buyModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content shadow">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-cart-check me-1"></i> Buy Shares</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalTokenInfo" class="small-muted mb-2"></div>
+          <input id="modalSeller" class="form-control mb-2" placeholder="Seller address" />
+          <input id="modalShares" class="form-control mb-2" placeholder="Shares to buy" />
+          <div class="small-muted">Price: 1 wei / share</div>
+          <div id="modalMsg" class="mt-2 small-muted"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="modalBuyBtn" class="btn btn-primary"><i class="bi bi-cart me-1"></i> Buy Now</button>
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.8.0/dist/ethers.umd.min.js"></script>
+  <script src="fractionalnft.js"></script>
+</body>
+</html>
